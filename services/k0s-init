@@ -119,8 +119,7 @@ while kill -0 "$child" 2>/dev/null; do
         chmod 600 /access/admin.conf.new
         mv /access/admin.conf.new /access/admin.conf
         echo 'phase=api-configured' > /access/status
-        if k0s kubectl get --raw=/readyz >/dev/null 2>&1 &&
-           k0s kubectl wait --for=condition=Ready "node/$K0S_NODE_NAME" --timeout=5s >/dev/null 2>&1; then
+        if K0S_PANTAVISOR_READY="${K0S_PANTAVISOR_READY:-0}" /usr/libexec/pantavisor/k0s-ready "$K0S_NODE_NAME"; then
             echo 'phase=ready' > /access/status
             break
         fi

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Signal Pantavisor only after the API and this node are ready.
+set -eu
+node=${1:?Expected node name}
+k0s kubectl --request-timeout=5s get --raw=/readyz >/dev/null
+k0s kubectl --request-timeout=5s wait --for=condition=Ready "node/$node" --timeout=5s >/dev/null
+if [ "${K0S_PANTAVISOR_READY:-0}" = 1 ]; then
+    curl --silent --show-error --fail --max-time 5 \
+        --unix-socket /pantavisor/pv-ctrl \
+        --header 'Content-Type: application/json' \
+        --data '{"type":"ready","payload":""}' http://localhost/signal >/dev/null
+fi

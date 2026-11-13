@@ -40,6 +40,18 @@ Le service publie son état et ses logs dans `/access`. Son kubeconfig est copi�
 atomiquement dans `/access/admin.conf` avec permissions 0600. L'hôte peut exposer
 ce répertoire en lecture seule au Core de gestion.
 
-Un échec du service reste inspectable. L'objectif Pantavisor `STARTED` est distinct
-du statut Kubernetes `Ready`, qui doit être vérifié par le consommateur.
+Un échec du service reste inspectable. Le contrat `readinessSignal` annonce une
+readiness de démarrage native optionnelle : le consommateur fournit le socket
+Pantavisor et `K0S_PANTAVISOR_READY=1`, puis exige l'objectif `READY` avec un délai
+de 900 secondes. Le service n'envoie le signal qu'après réussite de `/readyz` et
+du contrôle `Ready` du nœud local ; l'échec d'envoi empêche la confirmation.
+
+Le socket est utilisé uniquement pour `POST /signal`, qui identifie le conteneur
+appelant et n'exige pas le rôle `mgmt`. Le consommateur doit conserver les rôles
+non privilégiés du composant. Sans activation explicite, le comportement hérité
+reste `STARTED` et ne garantit pas une API Kubernetes saine.
+
+Ce signal valide le démarrage, pas la disponibilité permanente ni la compatibilité
+des données lors d'un downgrade. La qualification QEMU et matérielle de cette
+nouvelle intégration doit précéder sa promotion en release.
 SIGTERM arrête le processus enfant et synchronise les données.

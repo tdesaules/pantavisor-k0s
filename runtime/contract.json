@@ -7,7 +7,8 @@
   "persistentTargets": ["/var/lib/k0s", "/data", "/var/log", "/access"],
   "storageFilesystems": ["ext4"],
   "requires": ["host-network", "delegated-cgroup-v2", "nested-containers", "kernel-modules", "kernel-config", "synchronized-time"],
-  "readiness": "Pantavisor STARTED is not Kubernetes Ready",
+  "readiness": "API and local node Ready; optional Pantavisor startup readiness signal",
+  "readinessSignal": {"type": "pantavisor-ready-v1", "timeoutSeconds": 900},
   "timeSignal": "/clock-status/time-ready",
   "adminConfig": "/access/admin.conf"
 }
