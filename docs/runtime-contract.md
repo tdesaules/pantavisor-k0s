@@ -54,4 +54,8 @@ reste `STARTED` et ne garantit pas une API Kubernetes saine.
 Ce signal valide le démarrage, pas la disponibilité permanente ni la compatibilité
 des données lors d'un downgrade. La qualification QEMU et matérielle de cette
 nouvelle intégration doit précéder sa promotion en release.
+Le nouveau composant requiert la capacité BSP `kubernetes-readiness-v1` pour que
+les appels provenant de sous-cgroups soient correctement attribués et que le
+watchdog de gestion n'interrompe pas le délai applicatif. Les BSP publiés avant
+cette capacité ne satisfont pas ce contrat.
 SIGTERM arrête le processus enfant et synchronise les données.
