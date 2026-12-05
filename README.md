@@ -1,11 +1,15 @@
 # Pantavisor k0s
 
 Intégration de k0s comme conteneur système Pantavisor. Version de l'intégration :
-**0.1.0**. Version du logiciel amont embarqué : **v1.36.4+k0s.1**.
+[`VERSION`](VERSION). Version du logiciel amont embarqué : **v1.36.4+k0s.1**.
 
 Le build ARM64/musl est autonome : aucun checkout Core ou System n'est nécessaire.
 Le dépôt produit l'image, les paramètres du service et son contrat runtime.
 System fournit le noyau, les cgroups, le réseau et les volumes physiques.
+
+**Optionnel après installation** : il n'y a pas de serveur Kubernetes dans
+l'image usine System + Core. Le [guide d'intégration](docs/integration.md)
+décrit le passage de la base à k0s sans reflash et les contrôles réseau/PVC.
 
 ## Structure
 
@@ -31,7 +35,7 @@ task oci
 ```
 
 L'export public est dans `dist/base/` ; l'image locale est
-`localhost/pantavisor-k0s:0.1.0`, avec le label de version `0.1.0`.
+`localhost/pantavisor-k0s:<VERSION>`, avec le label de version du producteur.
 Les répertoires d'export doivent être nouveaux ; `build/package.py --output`
 permet de conserver plusieurs résultats locaux.
 
@@ -63,10 +67,9 @@ hors du périmètre de cette image.
 
 Projet neuf, sans reprise d'historique Git. Build local, packaging, image OCI et
 exécution ARM64 de `k0s version` vérifiés. System sait composer et rendre l'état
-privé avec cet artefact. Le cluster complet n'a pas été requalifié sur matériel
-après ce découpage. Les workflows CI/build froid/publication sont décrits dans
-[l'automatisation](docs/automation.md). System fournit maintenant le scénario
-fonctionnel VM ; son succès doit être enregistré avant de qualifier une version.
+privé avec cet artefact. Le workflow courant est `.github/workflows/main.yml`.
+Pour les preuves VM/matérielles et les limites du rollback, consulter
+[les résultats du consommateur System](https://github.com/tdesaules/pantavisor-system/blob/main/docs/updates.md).
 
 Voir la [migration CI vers les Docker Actions](docs/ci-migration.md) pour activer
 le nouveau workflow après publication du catalogue.
